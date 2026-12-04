@@ -1,261 +1,419 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chef Timer</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono for tabular numbers -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        culinary: {
-                            bg: '#121316',
-                            surface: '#1C1E24',
-                            card: '#252830',
-                            border: '#323642',
-                            terracotta: '#E86A42',
-                            amber: '#F59E0B',
-                            sage: '#10B981',
-                            cobalt: '#3B82F6',
-                            plum: '#A855F7',
-                            rose: '#F43F5E',
-                        }
-                    },
-                    animation: {
-                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'ring-shake': 'shake 0.5s ease-in-out infinite',
-                    },
-                    keyframes: {
-                        shake: {
-                            '0%, 100%': { transform: 'rotate(0deg)' },
-                            '25%': { transform: 'rotate(-8deg)' },
-                            '75%': { transform: 'rotate(8deg)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom Scrollbar for clean 9:16 container */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* Enforce strict 9:16 aspect ratio on desktop while remaining full screen on mobile */
-        .app-shell {
-            width: 100vw;
-            height: 100dvh;
-        }
-
-        @media (min-width: 520px) {
-            .app-shell {
-                height: min(94dvh, 880px);
-                width: calc(min(94dvh, 880px) * 9 / 16);
-                max-width: 495px;
-            }
-        }
-
-        .tabular-nums {
-            font-variant-numeric: tabular-nums;
-        }
-
-        /* Smooth SVG ring transition */
-        .progress-ring__circle {
-            transition: stroke-dashoffset 0.25s linear, stroke 0.3s ease;
-            transform: rotate(-90deg);
-            transform-origin: 50% 50%;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chef Timer</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f1eee8;
+  color:#292b29;
+  display:flex;
+  justify-content:center;
+  min-height:100vh;
+}
+.app {
+  width:100%;
+  max-width:430px;
+  min-height:100vh;
+  background:#fffdf9;
+  display:flex;
+  flex-direction:column;
+  padding:24px 20px 14px;
+}
+header { text-align:center; margin-bottom:22px; }
+.logo { font-size:38px; }
+h1 { margin:7px 0 5px; font-size:30px; }
+.subtitle { color:#888; font-size:13px; }
+.section-title {
+  font-size:16px;
+  font-weight:bold;
+  margin:18px 0 12px;
+}
+.display {
+  background:#242d29;
+  border-radius:22px;
+  color:white;
+  padding:25px 15px;
+  text-align:center;
+}
+.display-label {
+  color:#c3d2c8;
+  font-size:12px;
+  letter-spacing:2px;
+}
+.time {
+  font-size:55px;
+  font-weight:bold;
+  font-variant-numeric:tabular-nums;
+  margin:12px 0;
+}
+.timer-inputs {
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin:16px 0;
+}
+.timer-inputs input {
+  width:75px;
+  padding:12px 5px;
+  border:1px solid #ddd;
+  border-radius:10px;
+  text-align:center;
+  font-size:20px;
+  font-weight:bold;
+}
+.input-unit { font-size:10px; color:#999; }
+button {
+  border:none;
+  cursor:pointer;
+  font-weight:bold;
+  border-radius:11px;
+  padding:12px 15px;
+}
+button:active { transform:scale(.97); }
+.main-btn {
+  background:#e17b43;
+  color:white;
+  min-width:110px;
+}
+.secondary {
+  background:#e9eee9;
+  color:#34463a;
+}
+.controls {
+  display:flex;
+  justify-content:center;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-top:14px;
+}
+.presets {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+.preset {
+  background:#f3eee7;
+  color:#353a34;
+  padding:13px 5px;
+  font-size:12px;
+}
+.preset span {
+  display:block;
+  font-size:21px;
+  margin-bottom:5px;
+}
+.preset small { color:#888; }
+.add-btn {
+  width:100%;
+  background:#34483c;
+  color:white;
+  margin-top:13px;
+}
+.timers {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.timer-card {
+  background:#f4f2ec;
+  border-radius:13px;
+  padding:13px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.timer-name { font-weight:bold; font-size:13px; }
+.timer-value {
+  font-size:21px;
+  font-weight:bold;
+  margin-top:5px;
+  font-variant-numeric:tabular-nums;
+}
+.timer-actions {
+  display:flex;
+  gap:5px;
+}
+.timer-actions button {
+  padding:9px;
+  font-size:11px;
+}
+.empty {
+  text-align:center;
+  color:#999;
+  padding:15px;
+  font-size:13px;
+}
+footer {
+  margin-top:auto;
+  padding-top:25px;
+  text-align:center;
+  color:#aaa;
+  font-size:11px;
+}
+</style>
 </head>
-<body class="bg-[#0B0C0E] text-stone-100 min-h-[100dvh] flex items-center justify-center overflow-hidden selection:bg-culinary-terracotta selection:text-white">
+<body>
+<div class="app">
 
-    <!-- Ambient Background Glow for Desktop -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden hidden sm:block">
-        <div class="absolute -top-32 -left-32 w-96 h-96 bg-culinary-terracotta/15 rounded-full blur-[120px]"></div>
-        <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-culinary-amber/10 rounded-full blur-[120px]"></div>
+<header>
+  <div class="logo">👨‍🍳</div>
+  <h1>Chef Timer</h1>
+  <div class="subtitle">Your kitchen's perfect timing companion</div>
+</header>
+
+<div class="display">
+  <div class="display-label">QUICK COUNTDOWN</div>
+  <div class="time" id="mainTime">00:05:00</div>
+  <div class="controls">
+    <button class="main-btn" onclick="startQuick()">▶ Start</button>
+    <button class="secondary" onclick="resetQuick()">↻ Reset</button>
+  </div>
+</div>
+
+<div class="section-title">⏱ Set a Custom Timer</div>
+<div class="timer-inputs">
+  <div>
+    <input id="hours" type="number" min="0" max="99" value="0">
+    <div class="input-unit">HOURS</div>
+  </div>
+  <div>
+    <input id="minutes" type="number" min="0" max="59" value="5">
+    <div class="input-unit">MINUTES</div>
+  </div>
+  <div>
+    <input id="seconds" type="number" min="0" max="59" value="0">
+    <div class="input-unit">SECONDS</div>
+  </div>
+</div>
+<input id="timerName" placeholder="Timer name (e.g. Roast Chicken)"
+style="width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;font-size:14px">
+<button class="add-btn" onclick="addCustom()">＋ Add New Timer</button>
+
+<div class="section-title">🍳 Cooking Presets</div>
+<div class="presets">
+  <button class="preset" onclick="preset('Soft Boiled Egg',6)">
+    <span>🥚</span>Soft Egg<br><small>6 minutes</small>
+  </button>
+  <button class="preset" onclick="preset('Hard Boiled Egg',10)">
+    <span>🥚</span>Hard Egg<br><small>10 minutes</small>
+  </button>
+  <button class="preset" onclick="preset('Pasta',12)">
+    <span>🍝</span>Pasta<br><small>12 minutes</small>
+  </button>
+  <button class="preset" onclick="preset('Rice',18)">
+    <span>🍚</span>Rice<br><small>18 minutes</small>
+  </button>
+  <button class="preset" onclick="preset('Steak',8)">
+    <span>🥩</span>Steak<br><small>8 minutes</small>
+  </button>
+  <button class="preset" onclick="preset('Vegetables',7)">
+    <span>🥦</span>Veggies<br><small>7 minutes</small>
+  </button>
+  <button class="preset" onclick="preset('Tea',4)">
+    <span>🍵</span>Tea<br><small>4 minutes</small>
+  </button>
+  <button class="preset" onclick="preset('Coffee',5)">
+    <span>☕</span>Coffee<br><small>5 minutes</small>
+  </button>
+  <button class="preset" onclick="preset('Pizza',15)">
+    <span>🍕</span>Pizza<br><small>15 minutes</small>
+  </button>
+</div>
+
+<div class="section-title">🔔 Active Timers</div>
+<div class="timers" id="timers">
+  <div class="empty">No active timers yet. Add one above!</div>
+</div>
+
+<footer>Tapfone © 2026</footer>
+</div>
+
+<script>
+let timers = [];
+let nextId = 1;
+let quickRemaining = 300;
+let quickRunning = false;
+let quickInterval = null;
+let audioContext = null;
+
+function formatTime(total) {
+  total = Math.max(0,total);
+  let h = Math.floor(total/3600);
+  let m = Math.floor((total%3600)/60);
+  let s = total%60;
+  return [h,m,s].map(n=>String(n).padStart(2,'0')).join(':');
+}
+
+function playAlarm() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    audioContext = audioContext || new AudioCtx();
+    if (audioContext.state === 'suspended') audioContext.resume();
+    for (let i=0;i<3;i++) {
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.frequency.value = i%2 ? 660 : 880;
+      gain.gain.setValueAtTime(.18,audioContext.currentTime+i*.35);
+      gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+i*.35+.28);
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.start(audioContext.currentTime+i*.35);
+      osc.stop(audioContext.currentTime+i*.35+.3);
+    }
+  } catch(e) {}
+}
+
+function updateQuick() {
+  document.getElementById('mainTime').textContent=formatTime(quickRemaining);
+}
+
+function startQuick() {
+  if (quickRunning) return;
+  if (quickRemaining<=0) quickRemaining=300;
+  quickRunning=true;
+  quickInterval=setInterval(()=>{
+    if(quickRemaining>0) quickRemaining--;
+    updateQuick();
+    if(quickRemaining<=0) {
+      clearInterval(quickInterval);
+      quickRunning=false;
+      playAlarm();
+      alert('⏰ Quick timer finished!');
+    }
+  },1000);
+}
+
+function resetQuick() {
+  clearInterval(quickInterval);
+  quickRunning=false;
+  quickRemaining=300;
+  updateQuick();
+}
+
+function addTimer(name,seconds) {
+  if(!Number.isFinite(seconds)||seconds<=0) {
+    alert('Please enter a valid timer duration.');
+    return;
+  }
+  timers.push({
+    id:nextId++,
+    name:name || 'Cooking Timer',
+    remaining:Math.floor(seconds),
+    running:false,
+    interval:null
+  });
+  render();
+}
+
+function addCustom() {
+  const h=Number(document.getElementById('hours').value);
+  const m=Number(document.getElementById('minutes').value);
+  const s=Number(document.getElementById('seconds').value);
+  if(![h,m,s].every(Number.isInteger)||h<0||h>99||m<0||m>59||s<0||s>59) {
+    alert('Enter valid hours, minutes and seconds.');
+    return;
+  }
+  const total=h*3600+m*60+s;
+  const name=document.getElementById('timerName').value.trim();
+  if(total<=0) {
+    alert('Please enter a duration greater than zero.');
+    return;
+  }
+  addTimer(name || 'Custom Timer',total);
+  document.getElementById('timerName').value='';
+}
+
+function preset(name,minutes) {
+  addTimer(name,minutes*60);
+}
+
+function toggleTimer(id) {
+  const t=timers.find(x=>x.id===id);
+  if(!t)return;
+  if(t.running) {
+    clearInterval(t.interval);
+    t.running=false;
+  } else {
+    if(t.remaining<=0) {
+      alert('Reset this timer to start again.');
+      return;
+    }
+    t.running=true;
+    t.interval=setInterval(()=>{
+      if(t.remaining>0)t.remaining--;
+      if(t.remaining<=0) {
+        clearInterval(t.interval);
+        t.running=false;
+        playAlarm();
+        render();
+        alert('⏰ '+t.name+' is finished!');
+        return;
+      }
+      render();
+    },1000);
+  }
+  render();
+}
+
+function resetTimer(id) {
+  const t=timers.find(x=>x.id===id);
+  if(!t)return;
+  clearInterval(t.interval);
+  t.remaining=t.original;
+  t.running=false;
+  render();
+}
+
+function removeTimer(id) {
+  const t=timers.find(x=>x.id===id);
+  if(t)clearInterval(t.interval);
+  timers=timers.filter(x=>x.id!==id);
+  render();
+}
+
+function render() {
+  const container=document.getElementById('timers');
+  if(!timers.length) {
+    container.innerHTML='<div class="empty">No active timers yet. Add one above!</div>';
+    return;
+  }
+  container.innerHTML=timers.map(t=>`
+    <div class="timer-card">
+      <div>
+        <div class="timer-name">${escapeHTML(t.name)}</div>
+        <div class="timer-value">${formatTime(t.remaining)}</div>
+      </div>
+      <div class="timer-actions">
+        <button class="main-btn" onclick="toggleTimer(${t.id})">${t.running?'Ⅱ':'▶'}</button>
+        <button class="secondary" onclick="resetTimer(${t.id})">↻</button>
+        <button class="secondary" onclick="removeTimer(${t.id})">✕</button>
+      </div>
     </div>
+  `).join('');
+}
 
-    <!-- 9:16 Mobile Portrait App Container -->
-    <main id="appContainer" class="app-shell relative bg-culinary-bg sm:rounded-[36px] sm:border-[6px] sm:border-[#242731] sm:shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden z-10">
-        
-        <!-- Top Status / Header Bar -->
-        <header class="px-5 pt-5 pb-3 bg-culinary-surface/90 backdrop-blur-md border-b border-culinary-border/60 flex items-center justify-between shrink-0 z-20">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-culinary-terracotta to-amber-600 flex items-center justify-center shadow-lg shadow-culinary-terracotta/25">
-                    <i data-lucide="chef-hat" class="w-5 h-5 text-white"></i>
-                </div>
-                <div>
-                    <h1 class="text-base font-extrabold tracking-tight text-white leading-none">Chef Timer</h1>
-                    <p id="activeSummary" class="text-[11px] font-medium text-stone-400 mt-1">Ready to cook</p>
-                </div>
-            </div>
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;',
+    '"':'&quot;',"'":'&#39;'
+  })[c]);
+}
 
-            <!-- Sound Controls -->
-            <div class="flex items-center gap-2">
-                <button id="testSoundBtn" title="Test Kitchen Chime" class="p-2.5 rounded-xl bg-culinary-card hover:bg-stone-700 active:scale-95 text-stone-300 transition border border-culinary-border/60">
-                    <i data-lucide="bell-ring" class="w-4 h-4"></i>
-                </button>
-                <button id="muteToggleBtn" title="Toggle Mute" class="p-2.5 rounded-xl bg-culinary-card hover:bg-stone-700 active:scale-95 text-emerald-400 transition border border-culinary-border/60">
-                    <i id="muteIcon" data-lucide="volume-2" class="w-4 h-4"></i>
-                </button>
-            </div>
-        </header>
-
-        <!-- Ringing Alarm Banner (Hidden unless >= 1 timer is finished) -->
-        <div id="alarmBanner" class="hidden bg-gradient-to-r from-rose-600 via-culinary-terracotta to-amber-600 px-4 py-3 text-white shadow-lg shrink-0 z-20 animate-pulse-fast">
-            <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="p-2 bg-white/20 rounded-xl animate-ring-shake shrink-0">
-                        <i data-lucide="alarm-clock" class="w-5 h-5 text-white"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="text-[11px] uppercase tracking-wider font-bold text-white/90">Timer Complete!</p>
-                        <p id="alarmLabelText" class="text-sm font-extrabold truncate">Pasta is ready</p>
-                    </div>
-                </div>
-                <button id="dismissAllAlarmsBtn" class="px-3.5 py-2 bg-white text-rose-700 hover:bg-stone-100 active:scale-95 font-extrabold text-xs rounded-xl shadow-md transition shrink-0">
-                    STOP ALARM
-                </button>
-            </div>
-        </div>
-
-        <!-- Quick Cooking Presets Carousel -->
-        <section class="px-4 pt-3.5 pb-2 shrink-0 bg-culinary-bg">
-            <div class="flex items-center justify-between mb-2 px-1">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Quick Kitchen Presets</span>
-                <span class="text-[10px] text-stone-500">Tap to start</span>
-            </div>
-            <div id="presetsContainer" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1.5">
-                <!-- Presets injected via JS -->
-            </div>
-        </section>
-
-        <!-- Active Timers Scrollable Feed -->
-        <section id="timersList" class="flex-1 overflow-y-auto no-scrollbar px-4 py-2 space-y-3 pb-24">
-            <!-- Timer cards injected via JS -->
-        </section>
-
-        <!-- Empty State (Shown when no timers exist) -->
-        <div id="emptyState" class="hidden flex-1 flex-col items-center justify-center px-8 text-center pb-20">
-            <div class="w-20 h-20 rounded-3xl bg-culinary-surface border border-culinary-border flex items-center justify-center mb-4 shadow-inner">
-                <i data-lucide="flame" class="w-10 h-10 text-culinary-terracotta/80"></i>
-            </div>
-            <h2 class="text-lg font-bold text-stone-200">No Active Timers</h2>
-            <p class="text-xs text-stone-400 mt-1.5 leading-relaxed">
-                Tap any quick preset above or create a custom timer below to keep track of every dish.
-            </p>
-        </div>
-
-        <!-- Floating Bottom Action Bar -->
-        <div class="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-culinary-bg via-culinary-bg/95 to-transparent pointer-events-none flex justify-center z-20">
-            <button id="openCreatorBtn" class="pointer-events-auto w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-culinary-terracotta to-amber-600 hover:brightness-110 active:scale-[0.98] text-white font-bold text-sm shadow-xl shadow-culinary-terracotta/25 flex items-center justify-center gap-2 transition">
-                <i data-lucide="plus" class="w-5 h-5 stroke-[2.5]"></i>
-                <span>New Custom Timer</span>
-            </button>
-        </div>
-
-        <!-- Custom Timer Creator Bottom Sheet Modal -->
-        <div id="creatorModal" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm z-30 flex flex-col justify-end transition-opacity">
-            <div id="creatorSheet" class="bg-culinary-surface border-t border-culinary-border rounded-t-[32px] p-5 pb-7 shadow-2xl transform transition-transform">
-                <!-- Sheet Header -->
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-                        <i data-lucide="timer" class="w-5 h-5 text-culinary-terracotta"></i>
-                        Create Custom Timer
-                    </h3>
-                    <button id="closeCreatorBtn" class="p-2 rounded-xl bg-culinary-card text-stone-400 hover:text-white active:scale-95 transition">
-                        <i data-lucide="x" class="w-4 h-4"></i>
-                    </button>
-                </div>
-
-                <!-- Dish / Step Label Input -->
-                <div class="mb-4">
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">Dish or Step Name</label>
-                    <input id="customLabelInput" type="text" maxlength="28" placeholder="e.g., Roast Chicken, Sourdough Proof..." 
-                        class="w-full px-3.5 py-3 rounded-2xl bg-culinary-card border border-culinary-border text-white placeholder-stone-500 text-sm font-medium focus:outline-none focus:border-culinary-terracotta transition">
-                </div>
-
-                <!-- Duration Picker (Hours : Minutes : Seconds) -->
-                <div class="mb-4">
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">Duration</label>
-                    <div class="grid grid-cols-3 gap-2.5 bg-culinary-card p-3 rounded-2xl border border-culinary-border">
-                        <!-- Hours -->
-                        <div class="flex flex-col items-center">
-                            <span class="text-[10px] font-bold text-stone-400 uppercase mb-1">Hours</span>
-                            <div class="flex items-center gap-1">
-                                <button type="button" data-unit="hours" data-delta="-1" class="time-step-btn w-8 h-9 rounded-xl bg-culinary-surface hover:bg-stone-700 active:scale-90 text-stone-300 font-bold text-base">-</button>
-                                <input id="hoursInput" type="number" min="0" max="23" value="0" class="w-10 text-center bg-transparent font-mono text-xl font-bold text-white focus:outline-none tabular-nums">
-                                <button type="button" data-unit="hours" data-delta="1" class="time-step-btn w-8 h-9 rounded-xl bg-culinary-surface hover:bg-stone-700 active:scale-90 text-stone-300 font-bold text-base">+</button>
-                            </div>
-                        </div>
-                        <!-- Minutes -->
-                        <div class="flex flex-col items-center border-x border-culinary-border/70 px-1">
-                            <span class="text-[10px] font-bold text-stone-400 uppercase mb-1">Mins</span>
-                            <div class="flex items-center gap-1">
-                                <button type="button" data-unit="minutes" data-delta="-1" class="time-step-btn w-8 h-9 rounded-xl bg-culinary-surface hover:bg-stone-700 active:scale-90 text-stone-300 font-bold text-base">-</button>
-                                <input id="minutesInput" type="number" min="0" max="59" value="10" class="w-10 text-center bg-transparent font-mono text-xl font-bold text-white focus:outline-none tabular-nums">
-                                <button type="button" data-unit="minutes" data-delta="1" class="time-step-btn w-8 h-9 rounded-xl bg-culinary-surface hover:bg-stone-700 active:scale-90 text-stone-300 font-bold text-base">+</button>
-                            </div>
-                        </div>
-                        <!-- Seconds -->
-                        <div class="flex flex-col items-center">
-                            <span class="text-[10px] font-bold text-stone-400 uppercase mb-1">Secs</span>
-                            <div class="flex items-center gap-1">
-                                <button type="button" data-unit="seconds" data-delta="-5" class="time-step-btn w-8 h-9 rounded-xl bg-culinary-surface hover:bg-stone-700 active:scale-90 text-stone-300 font-bold text-base">-</button>
-                                <input id="secondsInput" type="number" min="0" max="59" value="0" class="w-10 text-center bg-transparent font-mono text-xl font-bold text-white focus:outline-none tabular-nums">
-                                <button type="button" data-unit="seconds" data-delta="5" class="time-step-btn w-8 h-9 rounded-xl bg-culinary-surface hover:bg-stone-700 active:scale-90 text-stone-300 font-bold text-base">+</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Color Tag Selection -->
-                <div class="mb-5">
-                    <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2">Station Color Tag</label>
-                    <div id="colorPicker" class="flex items-center justify-between gap-2">
-                        <!-- Color buttons injected via JS -->
-                    </div>
-                </div>
-
-                <!-- Validation Toast inside sheet -->
-                <p id="creatorError" class="hidden text-xs text-rose-400 font-semibold text-center mb-3">Please set a duration greater than 0 seconds.</p>
-
-                <!-- Start Timer Submit Button -->
-                <button id="createTimerSubmitBtn" class="w-full py-3.5 rounded-2xl bg-culinary-terracotta hover:bg-orange-500 active:scale-[0.98] text-white font-extrabold text-sm shadow-lg shadow-culinary-terracotta/30 transition flex items-center justify-center gap-2">
-                    <i data-lucide="play" class="w-4 h-4 fill-current"></i>
-                    <span>Start Timer</span>
-                </button>
-            </div>
-        </div>
-
-        <!-- Subtle Toast Notification -->
-        <div id="toastMessage" class="hidden absolute top-20 left-1/2 -translate-x-1/2 bg-stone-800/95 border border-stone-600 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-xl z-40 whitespace-nowrap transition-opacity">
-            Toast message
-        </div>
-    </main>
-
-    <script>
-        /**
-         * Chef Timer — Culinary Multi-Timer Application
-         * Self-contained logic with Web Audio API chime synthesis,
-         * drift-free timestamp countdowns, and localStorage persistence.
-         */
-// ... existing code ... -->
+// Preserve original duration for reset.
+const originalAddTimer=addTimer;
+addTimer=function(name,seconds) {
+  originalAddTimer(name,seconds);
+  timers[timers.length-1].original=Math.floor(seconds);
+};
+updateQuick();
+</script>
+</body>
+</html>
